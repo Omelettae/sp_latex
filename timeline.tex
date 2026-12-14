@@ -1,0 +1,29 @@
+\chapter{Timeline and Plan}
+\label{Ch:Timeline}
+
+This chapter outlines the remaining work from December to April. The schedule is summarized in Table~\ref{tab:timeline}.
+
+The first stage is to conduct experiments on the two actuators, the mist maker and the fan, to measure how each one affects VPD inside the chamber. If needed, the data recorded from these experiments will also be used to train and tune the automatic controller. At the same time, we will refactor the existing system to improve its maintainability.
+
+Then, we will choose the control approach. Two candidates are under consideration: a fuzzy logic controller whose parameters might be tuned by a genetic algorithm, and a reinforcement learning agent.
+
+Finally, the controller will be tested on the chamber and compared with the current threshold-based controller. Writing this report will continue throughout the schedule.
+
+\begin{table}[htbp]
+\centering
+\newcommand{\X}{\rule[-0.3ex]{\linewidth}{1.5ex}}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|*{5}{p{1cm}|}}
+\hline
+\textbf{Task} & \textbf{Dec} & \textbf{Jan} & \textbf{Feb} & \textbf{Mar} & \textbf{Apr} \\
+\hline
+Actuator experiments \& data collection   & \X & \X &    &    &    \\ \hline
+System refactoring for maintainability    & \X & \X &    &    &    \\ \hline
+Control approach selection \& design      &    & \X &    &    &    \\ \hline
+Controller implementation on PC           &    &    & \X & \X &    \\ \hline
+Testing \& comparison with threshold      &    &    &    & \X & \X \\ \hline
+Report writing                            & \X & \X & \X & \X & \X \\ \hline
+\end{tabular}
+\caption{Project timeline from December to April}
+\label{tab:timeline}
+\end{table}

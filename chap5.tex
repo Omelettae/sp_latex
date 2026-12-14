@@ -1,0 +1,155 @@
+\chapter{Evaluation and Results}
+\label{Ch:EvalResults}
+
+\raggedbottom
+
+% This chapter evaluates the effectiveness and performance of your system, focusing on system validation or verification. It should detail the criteria or metrics used for evaluation, the strategies or settings applied, and the evaluation results. Additionally, analysis and interpretation of these results can also be included.
+
+\section{Calibration Result}
+\label{sec:CalibrationResult}
+
+The three sensors were logged side by side for about 18~hours, and the
+offsets found are compared in Table~\ref{tab:sensor_offset}.
+
+The sensor at inside Box was \textbf{already close to the mean}, so its
+temperature offset is almost zero. The sensor at inside Dome read about
+0.2$^\circ$C lower than the mean, and the sensor at outside Dome read about
+0.2$^\circ$C higher. For humidity, all offsets were smaller than 0.4\%~RH.
+
+\begin{table}[H]
+    \centering
+    \caption{Offset of each DHT22 sensor (added to the reading to correct
+    it).}
+    \label{tab:sensor_offset}
+    \begin{tabular}{c l c c}
+        \hline
+        \textbf{ID} & \textbf{Sensor Location} & \textbf{Temperature offset} & \textbf{Humidity offset} \\
+        \hline
+        1 & Inside Box   & $0.00^\circ$C  & $-0.24$\% RH \\
+        2 & Inside Dome  & $+0.20^\circ$C & $+0.37$\% RH \\
+        3 & Outside Dome & $-0.19^\circ$C & $-0.13$\% RH \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Foam Shield}
+\label{sec:FoamShield}
+In the initial setup, the baseline data showed that the air inside the box was following the outside air which makes the inside condition hard to control. A foam shield is added around the box to reduce the effect of the outside air toward the air inside the box.
+
+To confirm the idea, the data was collecting for 3 days without any actuators running as a baseline. By comparing two baselines, one before Figure~\ref{fig:baseline} and another after added insulated foam shield Figure~\ref{fig:foam_baseline}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/graph/Baseline_WITHOUT_foam.png}
+    \caption{Graph of the baseline data collecting for 3 days}
+    \label{fig:baseline}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/graph/Baseline_WITH_foam.png}
+    \caption{Graph of the baseline data collecting for 3 days after add the foam shield}
+    \label{fig:foam_baseline}
+\end{figure}
+
+
+After the foam shield was added, the baseline results showed that the air
+inside the box still followed the outside air, but with a delay of about
+70~minutes, and its temperature and humidity swings became smaller, as shown
+in Table~\ref{tab:foam_shield}. This means the foam shield makes the
+conditions inside the box more stable, which should make them easier to
+control.
+
+\begin{table}[H]
+    \centering
+    \caption{Inside box compared with inside dome, without and with the foam
+    shield (average of 3 days for each test).}
+    \label{tab:foam_shield}
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Measurement} & \textbf{Without foam} & \textbf{With foam} \\
+        \hline
+        Box delay behind outside air temperature & 15 min        & 70 min        \\
+        Box daily temperature swing              & 5.4$^\circ$C  & 2.7$^\circ$C  \\
+        Box temperature swing compared with dome & 94\%          & 75\%          \\
+        Box daily humidity swing                 & 18.6\% RH     & 7.0\% RH      \\
+        Box humidity swing compared with dome    & 77\%          & 42\%          \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Threshold Control}
+\label{sec:ThresholdControl}
+
+Before moving to fully automatic control, a threshold (on/off) controller was
+used to test whether the fan and the mist maker can hold the VPD of the box
+near 0.35~kPa. The fan lowers the humidity by exhausting the air from inside the box out. The mist maker raises the humidity in 5-second pulses. Both are switched off when the VPD returns to
+0.35~kPa.
+
+Two settings were tested (Table~\ref{tab:threshold_settings}). Threshold~\#1
+used a wide band of 0.2--0.5~kPa. The VPD stayed inside this range but was
+not stable (Section~\ref{sec:ThresholdControl}), so Threshold~\#2 narrowed
+the band to 0.33--0.37~kPa, made the actuators gentler, and halved the
+interval at which the Raspberry Pi node sends data to the database.
+
+\begin{table}[H]
+    \centering
+    \caption{Settings of the two threshold controllers.}
+    \label{tab:threshold_settings}
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Setting} & \textbf{Threshold \#1} & \textbf{Threshold \#2} \\
+        \hline
+        Fan on (box RH $>$ dome RH) & VPD $<$ 0.20 kPa & VPD $<$ 0.33 kPa \\
+        Mist on                     & VPD $>$ 0.50 kPa & VPD $>$ 0.37 kPa \\
+        Fan / mist off              & VPD = 0.35 kPa   & VPD = 0.35 kPa   \\
+        Mist pulse (on / off)       & 5 s / 10 s       & 5 s / 25 s       \\
+        Fan speed (PWM)             & 100\%            & 10\%             \\
+        Data sent to database       & every 1 min      & every 30 s       \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Each threshold setting was run for about two days with the foam shield in
+place, and the results are compared in Table~\ref{tab:threshold_results}.
+
+Threshold~\#1 kept the VPD of the box \textbf{in control but unstable}. The
+VPD stayed inside the 0.2--0.5~kPa range 98.4\% of the time, but it kept
+swinging from one end of the band to the other (Figure~\ref{fig:threshold1_box})
+and was close to the 0.35~kPa target (0.33--0.37~kPa) only 11.6\% of the time.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/graph/Threshold1_box.png}
+    \caption{VPD inside the box with Threshold~\#1 (19--21 October 2026).
+    Green band: 0.2--0.5~kPa target.}
+    \label{fig:threshold1_box}
+\end{figure}
+
+Threshold~\#2 \textbf{improved the stability}. The VPD stayed close to
+0.35~kPa (Figure~\ref{fig:threshold2_box}) and was inside the
+0.33--0.37~kPa band 92.2\% of the time. Its standard deviation dropped from
+0.083 to 0.016~kPa, about five times smaller than in Threshold~\#1.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\textwidth]{figures/graph/Threshold2_box.png}
+    \caption{VPD inside the box with Threshold~\#2 (23--24 October 2026).
+    Green band: 0.33--0.37~kPa target.}
+    \label{fig:threshold2_box}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \caption{VPD inside the box for the two threshold settings.}
+    \label{tab:threshold_results}
+    \begin{tabular}{lcc}
+        \hline
+        \textbf{Measurement} & \textbf{Threshold \#1} & \textbf{Threshold \#2} \\
+        \hline
+        Average VPD                 & 0.31 kPa  & 0.35 kPa  \\
+        Standard deviation          & 0.083 kPa & 0.016 kPa \\
+        Time inside 0.33--0.37 kPa  & 11.6\%    & 92.2\%    \\
+        \hline
+    \end{tabular}
+\end{table}

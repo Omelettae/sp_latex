@@ -1,0 +1,141 @@
+\chapter{Related Works}
+\label{Ch:RelatedWork}
+
+
+This chapter reviews the related works, starting with VPD control, IoT, and control logic. The VPD control group covers studies that control VPD and report its effect on plant growth. The IoT group covers systems that monitor and control temperature and humidity. The control logic group covers control approaches that could be applied in later stages of this project. Each study showed what it did and the result, and the relevant to our project Table~\ref{table:rw_comparison} at the end of the chapter compares all the works side by side.
+
+
+
+\section{VPD Control in a Micro-Plant Factory}
+
+This study shows how vapor pressure deficit (VPD) can improve the growth and yield of spinach microgreens (\emph{Spinacia oleracea} L.) using a micro-plant factory (McPF) and an urban mini-plant factory (UMPF)~\cite{dzaky2024mcpf}.
+
+The authors equipped both the McPF and UMPF with grow lights as their light source. To regulate the airflow, the McPF used exhaust fans on the top and bottom shelves to remove heated air and an intake fan on the central shelf to bring in outside air, while all three shelves of the UMPF had their own intake fan. With this fan setup, the McPF was regulated toward a recommended VPD of 0.5--0.7~kPa~\cite{dzaky2024mcpf}.
+
+The results show that the yield of all three shelves of the McPF (32.6--38.8~g), which kept VPD within a smaller range of 0.133--0.487~kPa, was higher than that of all three shelves of the UMPF (4.9--13.1~g), whose VPD varied from 0.416 to 2.021~kPa~\cite{dzaky2024mcpf}. Although the two systems also differ in size, enclosure, and lighting, this suggests that keeping VPD in a suitable range can improve both yield and plant growth, which is relevant to our project objective of creating a microclimate control environment that can provide a suitable VPD for plants.
+
+% This study relates to this project because the study continuously monitors temperature and relative humidity and uses them to calculate VPD. As for the control, the study doesn't have a fogger, so the fan has to provide both temperature and humidity. 
+
+
+\section{VPD Control in a Pilot-Scale Hydroponic Greenhouse}
+
+This study evaluates the growth of serrano pepper (Capsicum annuum) in a pilot-scale hydroponic greenhouse under controlled vapor pressure deficit (VPD) conditions ~\cite{barreto2023pepper}.
+
+The authors manage the environment using a non-mixed crossflow heat exchanger (radiator + fan) for thermal control and a 10-membrane submersible ultrasonic humidifier for humidity control. The temperature and relative humidity are each regulated by a separate Proportional-Integral (PI) control loop running on a programmable logic controller (PLC), indirectly controlling the VPD ~\cite{barreto2023pepper}.
+
+The results show that in 2 out of 3 replications, the average serrano pepper plant growth in the greenhouse under VPD control was 23.81\% and 6.01\% higher than in the timed greenhouse, but in 1 out of 3 the timed greenhouse was 16.24\% higher~\cite{barreto2023pepper}. The results suggest that, on average, plant growth under VPD control is higher than non-VPD control, even though the VPD was high (4.14--5.42~kPa), which is relevant to our project objective of creating a microclimate control environment that can be used on plants to control the VPD.
+
+% This study relates to this project because both focus on VPD for plant growth and use an ultrasonic humidifier to control humidity. The difference is that the authors control VPD indirectly with two separate PI loops for temperature and relative humidity, and use a heat exchanger to control temperature. This project cannot control temperature, so it controls VPD directly by changing only the humidity with a fan and a mist maker. The greenhouse also uses only one sensor inside, while this project uses sensors in three zones (box, dome, and outside).
+
+
+\section{Low-Cost Vegetative Growth Chamber (VGC)}
+
+This study shows the design of a low-cost, modular vegetative growth chamber (VGC) built to maintain mother plants (\emph{Stevia rebaudiana}) by logging and controlling both temperature and humidity~\cite{guerrero2025chamber}.
+
+The authors use an Arduino UNO to control the system inside the chamber. Wood panels were used to build the chamber for thermal insulation. The chamber also has full-spectrum LED lighting, air extractor fans for forced ventilation, a watering system, DHT22 sensors for data logging, and thresholds for controlling temperature and humidity~\cite{guerrero2025chamber}.
+
+The total build cost of the system was about 210~USD. The system maintained an internal average air temperature of 28.8°C (25.5°C--29.1°C), an average relative humidity of 35.62\% (25.1\%--41.7\%), and an average illumination of 70.42 lumens (57.5--137.5 lumens). The mother plants demonstrated sustained vegetative development over 30 days (maximum height increased from 32 cm to 43 cm, and minimum height from 11 cm to 17 cm)~\cite{guerrero2025chamber}. Although the study does not mention VPD, controlling air temperature and relative humidity also changes VPD, which relates to our project of creating a microclimate control environment that can monitor air temperature and relative humidity and control VPD.
+
+% This study relates to this project because both use DHT22 sensors to monitor temperature and humidity, a ventilation fan, and threshold control in a small, low-cost enclosure. The difference is that the authors use an Arduino UNO instead of a Raspberry Pi, and the chamber also has LED lighting, a photoresistor, and a watering system, which this project does not have. The study also does not mention VPD.
+
+
+\section{IoT Digital Agriculture System for Plant Factories}
+
+This study uses a four-layer IoT architecture for a Plant Factory (PF) using nutrient film technique (NFT) hydroponics, evaluating real-time, continuous monitoring of environmental parameters, including temperature ($T_A$), relative humidity ($RH$), $\text{CO}_2$, photosynthetic photon flux density (PPFD), and the calculation of vapor pressure deficit (VPD). Swiss chard (\emph{Beta vulgaris} L. var. \emph{cicla}) was used to validate the functionality of the system~\cite{herrera2026plantfactory}.
+
+The authors used an inverter-type mini-split air conditioner to manage air temperature ($T_A$), humidifiers for relative humidity ($RH$), full-spectrum LED grow lamps for photosynthetic photon flux density (PPFD), and 12V DC water pumps for nutrient solution circulation. These values are recorded and logged by multiple sensors and sent to the microcontroller. To test the system, the Swiss chard was put into the system 25 days after germination (DAG), and the growth trial was evaluated continuously for 30 days using a threshold control algorithm for controlling temperature and relative humidity, and the light was controlled for the timing and duration of daily light exposure~\cite{herrera2026plantfactory}.
+
+The authors report that the system achieved stable environmental control, with an average air temperature of 17.4°C (14.0°C to 19.6°C) and an average relative humidity of 72.4\% (59.7\% to 93.9\%). After the 30-day validation trial, Swiss chard leaf area increased from 15.17 $\mathrm{cm}^2$ to 690.39 $\mathrm{cm}^2$, plant height grew from 7 cm to 31 cm, fresh weight rose from 23 g to 171 g, and leaf count increased from 9 to 20~\cite{herrera2026plantfactory}. The results show that IoT can be used to maintain and monitor air temperature and relative humidity, which is relevant to our project objective of creating a microclimate control environment that can monitor air temperature and relative humidity, calculate VPD, and control it.
+
+% This study relates to this project because both monitor air temperature and relative humidity, calculate VPD, and use ultrasonic humidifiers with ON/OFF threshold control. The difference is that the authors only track VPD and do not use it to control the system, while this project uses VPD as the control target. The authors also use an air conditioner to control temperature and monitor $\text{CO}_2$ and PPFD, which this project does not.
+
+
+\section{IoT Microclimate Monitoring in Unpad ALG Greenhouse}
+
+This study shows the use of the Internet of Things (IoT) in microclimate monitoring and automation architecture for a greenhouse to eliminate the errors and data gaps of manual whiteboard record-keeping~\cite{bafdal2022alg}.
+
+The authors automate a mist-based cooling system using a low-pressure water pump connected to misting nozzles to lower temperatures and raise humidity whenever the temperature from the sensor goes above or the humidity goes below the thresholds set on a Raspberry Pi~\cite{bafdal2022alg}.
+
+The results show how data collection in a microclimate greenhouse can be automated and how the system automatically turns the mist-based cooling system on when the environment inside the microclimate is outside the thresholds using IoT~\cite{bafdal2022alg}. This shows that IoT can be used to maintain and monitor air temperature and relative humidity, which is relevant to our project objective of creating a microclimate control environment that can monitor air temperature and relative humidity and control VPD.
+
+% This study relates to this project because both use a Raspberry Pi with threshold control to turn the actuator on and off, monitor air temperature and relative humidity, store sensor data in a database, and record when the actuator is active. The difference is that the authors set the thresholds on temperature and humidity and do not mention VPD, while this project sets the thresholds on VPD. The authors also monitor the solar UV index, which this project does not.
+
+
+
+\section{Fuzzy Control and Genetic Algorithm for Hydroponic Greenhouses}
+
+This study is an experiment to validate a fuzzy logic control system optimized by a Genetic Algorithm (GA) to regulate air temperature, relative humidity, and $\text{CO}_2$ in a hydroponic greenhouse over a 125-day cultivation period for cucumber (\emph{Cucumis sativus} L.)~\cite{khafajeh2023hydroponic}.
+
+The authors use a Mamdani Fuzzy Logic Controller (FLC) with 210 rules, with different rules for day and night crop growth. The membership functions (MF) were optimized using a Genetic Algorithm (GA) to shorten the time needed for temperature and humidity to reach their set points~\cite{khafajeh2023hydroponic}.
+
+The GA optimization reduced the step-response settling time from 72 min to 64 min and the rise time from 47 min to 38 min. The average daytime temperature moved closer to the 25°C target, at 31.17°C compared to 34.25°C before. The daytime relative humidity improved from 39.4\% to 60.22\% (closer to the target of 75\%). The daily electrical energy consumption was reduced from 0.098 kWh to 0.094 kWh. The crop yield was 24.4 $\mathrm{kg/m}^2$, which, according to the authors, is higher than the 19.49 $\mathrm{kg/m}^2$ reported in an earlier greenhouse cucumber study~\cite{khafajeh2023hydroponic}. This study shows improvement in temperature and relative humidity control using GA optimized fuzzy logic, which is a different approach from threshold control. This is relevant to our project because the next stage of our project plans to use fuzzy logic for automatic VPD control.
+
+% This study relates to this project because both monitor air temperature and relative humidity and use a fan and a fogger to change temperature and humidity. The study is also useful for the next stage of this project, which plans to use fuzzy logic for automatic control. The difference is that the authors do not mention VPD and control temperature, humidity, and $\text{CO}_2$ separately, while this project controls only VPD. This project also currently uses threshold control instead of fuzzy logic.
+
+
+\section{IoT and Reinforcement Learning for Greenhouse Climate Control}
+
+This study provides what the authors describe as real-world validation of a model-free Reinforcement Learning (RL) control system integrated with an IoT network inside a greenhouse for industrial hemp (\emph{Cannabis sativa}) cultivation, showing how the system sets adaptive temperature setpoints to maintain the crop climate while minimizing electrical energy consumption~\cite{platero2024enhancing}.
+
+The authors use a model-free Q-Learning algorithm and pre-train it on a Digital Twin, which is derived from thermodynamic differential equations and machine learning predictive models (linear regression was chosen after comparing several models, including random forest) trained on historical sensor datasets, to avoid risky trial-and-error actions on live crops. After the RL agent is trained and validated on the Digital Twin, it is deployed to control the real greenhouse~\cite{platero2024enhancing}.
+
+The results show that, compared to a fixed-setpoint controller, the RL control policy saved 35.44\% of energy during cooling and 25.93\% during heating, and the authors report savings of up to 45\% during cooling. The RL controller also kept the temperature near its target limits with smaller deviations from the setpoint than the fixed controller~\cite{platero2024enhancing}. This study shows improvement in temperature control using an RL control policy pre-trained on a digital twin, which is a different approach from threshold control. It is also relevant to our project because it monitors outside temperature, outside relative humidity, and wind together with the greenhouse climate, as our project does.
+
+% This study relates to this project because both monitor outside temperature, outside relative humidity, wind speed, and wind direction, record actuator states, and use a fog system for humidity. The difference is that the authors use reinforcement learning to control temperature, while this project uses threshold control on VPD. The authors also record solar radiation and energy use and fetch weather forecasts, which this project does not. The study mentions VPD but does not use it in the experiment.
+
+
+\section{Summary}
+
+Table~\ref{table:rw_comparison} compares the related works with this project using the characteristics of this project. Most of the works control temperature and humidity separately, and only two use VPD as the control target~\cite{dzaky2024mcpf, barreto2023pepper}. This project is different from all of them because it controls VPD directly by changing only the humidity with a fan and a mist maker, and it monitors three nested zones (box, dome, and outside) together with outside wind.
+
+
+% ========================================
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\aboverulesep}{0pt}
+\setlength{\belowrulesep}{0pt}
+\caption{Comparison of the related works on the characteristics of this project. X indicates that the characteristic is present in the study.}
+\label{table:rw_comparison}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\multicolumn{2}{c}{\textbf{Characteristic}} & \textbf{Own} & \cite{dzaky2024mcpf} & \cite{barreto2023pepper} & \cite{herrera2026plantfactory} & \cite{bafdal2022alg} & \cite{guerrero2025chamber} & \cite{khafajeh2023hydroponic} & \cite{platero2024enhancing} \\
+\midrule
+\multirow{7}{*}{Monitor} & $T_A$ & X & X & X & X & X & X & X & X \\
+\cmidrule(l){2-10}
+ & $RH$ & X & X & X & X & X & X & X & X \\
+\cmidrule(l){2-10}
+ & VPD & X & X & X & X &  &  &  &  \\
+\cmidrule(l){2-10}
+ & Outside $T_A$ and $RH$ & X &  &  &  &  &  &  & X \\
+\cmidrule(l){2-10}
+ & Wind speed and direction & X &  &  &  &  &  &  & X \\
+\cmidrule(l){2-10}
+ & Actuator states & X &  &  &  & X &  &  & X \\
+\cmidrule(l){2-10}
+ & Multi-zone nested sensors & X &  &  &  &  &  &  &  \\
+\midrule
+\multirow{3}{*}{Control} & $T_A$ &  &  & X & X & X & X & X & X \\
+\cmidrule(l){2-10}
+ & $RH$ &  &  & X & X & X & X & X &  \\
+\cmidrule(l){2-10}
+ & VPD & X & X & X$^*$ &  &  &  &  &  \\
+\midrule
+\multirow{3}{*}{Control method} & Threshold (ON/OFF) & X &  &  & X & X & X &  &  \\
+\cmidrule(l){2-10}
+ & Fuzzy logic &  &  &  &  &  &  & X &  \\
+\cmidrule(l){2-10}
+ & Reinforcement learning &  &  &  &  &  &  &  & X \\
+\midrule
+\multirow{2}{*}{Actuators} & Fan & X & X & X &  &  & X & X & X \\
+\cmidrule(l){2-10}
+ & Humidifier / mist / fog & X &  & X & X & X &  & X & X \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^*$VPD is controlled indirectly through separate temperature and humidity loops, without a VPD setpoint.}
+\end{table}

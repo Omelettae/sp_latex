@@ -1,0 +1,101 @@
+\chapter{Background}
+\label{Ch:Background}
+
+%Background Introduction
+%What we will talk about.
+
+% [batch 1 gptzero: AI 0% Mixed 2% Human 98%]
+%This chapter provides the background knowledge for the Microclimate Monitoring and Control System project. The project aims to grow the Striped Bladderwort, a plant that needs specific growing conditions. To help the plant grow faster, the Vapor Pressure Deficit (VPD) must be controlled. This is done using an IoT-based microclimate monitoring and control system.
+
+% This chapter provides the background knowledge needed for this project. Section~\ref{Sec:Utricularia striatula} is about the plant and its natural habitat, which is the condition the system must control. Section~\ref{Sec:VPD} explains VPD, the variable the system monitors and aims to control. Section~\ref{Sec:Microclimate} explains what a microclimate is and why controlling it is difficult. Section~\ref{Sec:IoT} introduces the IoT concepts used to build the monitoring and control system. 
+
+%New 
+This chapter provides the background knowledge needed for this project. Section~\ref{Sec:VPD} explains VPD, the variable the system monitors and aims to control. Section~\ref{Sec:CucumberVPD} describes the suitable VPD for young cucumber plants, which is the condition the system must provide. Section~\ref{Sec:Microclimate} explains what a microclimate is and why controlling it is difficult. Section~\ref{Sec:IoT} introduces the IoT concepts used to build the monitoring and control system.
+
+% \section{Striped Bladderwort (Utricularia striatula)}
+% \label{Sec:Utricularia striatula}
+
+% %old para 1 (5 nov 2026)
+% % Striped bladderwort (\emph{Utricularia striatula}), known in Thai as สาหร่ายน้ำตก, is a small carnivorous bladderwort plant in the Lentibulariaceae family. It grows as a lithophyte, attached together with mosses and other bryophytes to damp rocks and stone slabs~\cite{senarillos2022leyte}. The leaves are small and round, and the flowers are pink to purple, sometimes white, with yellow blotches near the base~\cite{senarillos2022leyte}.
+
+% %new para 1 (5 nov 2026)
+% % [batch 1 gptzero: AI 0% Mixed 2% Human 98%]
+% Striped bladderwort (\emph{Utricularia striatula}), known in Thai as สาหร่ายน้ำตก, is a small carnivorous bladderwort plant in the Lentibulariaceae family. It grows along with mosses on damp rocks and stone slabs~\cite{senarillos2022leyte}. The color of flowers can range from pink to purple and white, with small, rounded leaves and yellow blotches~\cite{senarillos2022leyte}.
+
+% % [batch 1 gptzero: AI 0% Mixed 2% Human 98%]
+% The habitat of \emph{U.~striatula} is very specific. The species favors humid, fast-flowing forest streams and waterfalls and is restricted to wet, humid microhabitats, mainly in montane forest~\cite{senarillos2022leyte}. The species prefers undisturbed freshwater and forest habitats and could decline if these habitats are not protected~\cite{senarillos2022leyte}.
+
+% % Reason
+% Because \emph{U.~striatula} grows only in wet, humid microhabitats, it cannot be kept
+% in normal room air. Its growing space must stay humid all the time, which is the main
+% reason this project needs a microclimate control system.
+
+\section{Vapor Pressure Deficit (VPD)}
+\label{Sec:VPD}
+
+% [batch 1 gptzero: AI 0% Mixed 2% Human 98%]
+Vapor pressure deficit (VPD) is the difference between the saturation vapor pressure of the air, which is the maximum amount of water vapor the air can hold at its temperature, and the actual vapor pressure of the air~\cite{xu2025vpd}. It quantifies the evaporative demand of the air, the driving force that pulls water from the plant. The saturation vapor pressure $e_s$ increases exponentially with temperature, and the actual vapor pressure is the product of $e_s$ and relative humidity~\cite{xu2025vpd}. Therefore, the VPD is calculated from the air temperature $T$ ($^\circ$C) and relative humidity $RH$ (\%) using the Tetens equation~\eqref{Eq:Tetens} and Equation~\eqref{Eq:VPD}~\cite{barreto2023pepper}.
+
+\begin{equation}
+    e_s(T) = 0.61078 \exp\left(\frac{17.27\,T}{T + 237.3}\right) \quad \text{kPa}
+    \label{Eq:Tetens}
+\end{equation}
+
+\begin{equation}
+    \mathrm{VPD} = e_s(T)\left(1 - \frac{RH}{100}\right)
+    \label{Eq:VPD}
+\end{equation}
+
+VPD is important to plants because it sets the driving force that moves water from the soil, through the plant and out to the air, and transpiration is the main driver of this water transport~\cite{yu2023vpd}. Nutrients absorbed by the roots are carried to the leaves in the same water flow, which shows how VPD directly influences nutrient uptake and distribution~\cite{yu2023vpd}. When VPD rises, the stomata shrink and close, which lowers the CO$_2$ available inside the leaf and reduces photosynthesis. In severe cases, if transpiration demand exceeds what the roots can supply, the plant will wilt~\cite{yu2023vpd}. Long-term high VPD reduces the yield and water use efficiency of vegetable crops, while lowering VPD, for example with fog systems, improves water transport, photosynthesis and yield~\cite{yu2023vpd}. For most vegetables, the optimal daytime VPD is 0.50--1.50~kPa, and plants experience stress above 1.50~kPa, although the suitable range differs between crops~\cite{yu2023vpd}.
+
+% Reason
+Because VPD affects water transport, nutrient uptake and photosynthesis, this project
+uses VPD as the main variable to monitor and control. The system calculates VPD from
+every temperature and humidity reading.
+
+\section{Suitable VPD for Young Cucumber Plants}
+\label{Sec:CucumberVPD}
+
+Cucumber (\emph{Cucumis sativus} L.) is a warm-season vegetable in the Cucurbitaceae family. Young cucumber plants are usually raised under high humidity before they are moved to a greenhouse or field. Cucumber seedlings have been grown at 85--90\% RH~\cite{shibuya2003humidity}, and grafted seedlings are kept at 90--95\% RH while the graft heals~\cite{jang2011grafted}.
+
+In controlled chambers, young cucumber plants have been grown at a VPD of 0.28--0.4~kPa. Seedlings at 0.4~kPa grew faster than seedlings at 3.0~kPa, mainly because they produced more leaf area~\cite{shibuya2018salinity}, and their photosynthesis was the same as at 3.2~kPa~\cite{shibuya2017drought}. Young plants also grew at 0.28~kPa for 14 days~\cite{innes2025bluelight}. However, the VPD should not be too low. The typical VPD range for plant growth is 0.3--1.0~kPa~\cite{innes2025bluelight}, and a VPD below 0.3~kPa can cause mineral deficiencies, guttation and fungal disease~\cite{shamshiri2018review}. In cucumber, a high 24-hour average humidity is also linked to calcium deficiency in the leaves~\cite{bakker1988humidity}.
+
+% Reason
+The system in this project is designed for young cucumber plants. Its target VPD
+of 0.35~kPa lies within the 0.28--0.4~kPa range used in the studies above, and just
+above the 0.3~kPa lower limit.
+
+\section{Microclimate and Microclimate Control}
+\label{Sec:Microclimate}
+
+A microclimate is a small area in which the environmental conditions, mainly air temperature, relative humidity, air movement and light differ noticeably from the general weather of the surrounding area. Different microclimates can exist even within a single growing space, and they directly affect how well plants grow. Partially shading photovoltaic panels, for example, changed the microclimate of lowland rice and reduced both its grain yield and grain quality~\cite{thum2025agrivoltaic}. 
+
+Microclimate control uses actuators such as heaters, fans, foggers, and lights to keep these conditions within a range that suits the crop, and most studies focus on temperature and humidity~\cite{chen2025review}. This is difficult because the growing environment is a nonlinear, multi-input multi-output (MIMO) system with coupled variables~\cite{chen2025review}. Relative humidity falls as the air warms during the day and rises again at night~\cite{barreto2023pepper}, and a single actuator usually changes both variables. Mist-based cooling, for instance, made it 6.25~$^\circ$C cooler and 28.06\% more humid~\cite{bafdal2022alg}. Because VPD combines temperature and relative humidity (Equation~\eqref{Eq:VPD}), it is a useful combined indicator and possible control target. Control methods range from proportional, integral, and derivative (PID) control to fuzzy, model predictive, neural-network, and hybrid control~\cite{chen2025review}.
+
+% Reason
+The system used in this project is a microclimate control system. It creates a
+microclimate inside the growing box and changes the VPD toward a range that suits
+\emph{U.~striatula}.
+
+
+\section{Internet of Things (IoT)}
+\label{Sec:IoT}
+
+%Before
+%The Internet of Things (IoT) is a network of physical devices that are equipped with sensors, processors, and communication interfaces, so that they can collect data and exchange it over a network with little human involvement. An IoT system is commonly divided into three layers, which include a device layer of sensors and actuators, a network layer that transports the data, and an application layer that stores, processes, and presents the data to users.
+
+%After
+The Internet of Things (IoT) is a network of physical devices that have sensors, processors, and communication modules. These devices can collect data and send it to each other over a network without much human work. An IoT system is usually divided into three layers. The device layer contains the sensors and actuators, the network layer sends the data, and the application layer stores, processes, and shows the data to users.
+
+%Before
+%In agriculture, IoT is mainly used to monitor the growing environment. In smart greenhouses, parameters such as temperature, humidity, soil moisture, CO$_2$ concentration, and light intensity can be collected in real time, stored, and used to predict how the environment will change~\cite{bicamumakuba2025lorawan}. Because conditions are not uniform inside a growing space, several sensor nodes are often needed. Hull et al.~\cite{hull2023dataset}, for example, placed sensors at the front, middle, and back of a greenhouse tunnel, and even in a small micro-plant factory, plant growth differed between shelves~\cite{dzaky2024mcpf}. The communication technology is chosen according to the size of the site and the power available. LoRaWAN offers long range and low power consumption, which makes it suitable for battery-powered sensor nodes spread over a large greenhouse~\cite{bicamumakuba2025lorawan}. Smaller installations often use a local network instead. The smart growth cabinets of Vernon et al.~\cite{vernon2025microclimate}, for instance, send their data to a central server using MQTT and HTTP.
+
+%Because conditions are not uniform inside a growing space, several sensor nodes are often needed. Hull et al.~\cite{hull2023dataset}, for example, placed sensors at the front, middle, and back of a greenhouse tunnel, and even in a small micro-plant factory, plant growth differed between shelves~\cite{dzaky2024mcpf}. -- This look more like a related work
+
+%After
+In agriculture, IoT is mostly used to monitor the growing environment. Sensors in a smart greenhouse can measure temperature, humidity, soil moisture, CO$_2$, and light in real time, and the data can be stored and used to predict changes in the environment~\cite{bicamumakuba2025lorawan}. The communication technology in the network layer depends on the size of the site and the power supply. LoRaWAN has a long range and uses little power, so it is suitable for battery-powered sensor nodes spread over a large greenhouse~\cite{bicamumakuba2025lorawan}. A small site with mains power can use a local network instead. For example, the growth cabinets of Vernon et al.~\cite{vernon2025microclimate} send their data to a central server over MQTT and HTTP.
+
+Single-board computers such as the Raspberry Pi are widely used as IoT nodes because one board can read sensors, drive actuators, store data and communicate over the network. Bafdal et al.~\cite{bafdal2022alg} used a Raspberry Pi to collect temperature, humidity and ultraviolet data, store it in a database and present it on a web page. Hull et al.~\cite{hull2023dataset} logged three DHT22 temperature and humidity sensors with a Raspberry Pi every 5 minutes for 162 days. Vernon et al.~\cite{vernon2025microclimate} gave each growth cabinet its own Raspberry Pi 5, which stores readings locally before sending them to a central server. % Reason
+
+% Reason
+This project follows the same three-layer structure. Sensors and actuators form the device layer, a local Wi-Fi network forms the network layer, and a database with a web dashboard forms the application layer. Moreover, Raspberry Pi boards are used as the sensor and actuator nodes in this project.

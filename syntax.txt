@@ -1,0 +1,54 @@
+This is how you add a figure to your document. -
+This a reference to your figure; Figure \ref{fig:example_figure}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[scale = 0.5]{figures/chap2/Sample101.PNG}
+    \caption{The caption of this figure.}
+    \label{fig:example_figure}
+\end{figure}
+
+This is how to add an equation. You can refer to this Equation \ref{eq:example_equation}.
+\begin{equation} 
+y = \sqrt{x^2+1}
+\label{eq:example_equation}
+\end{equation}
+
+---------------------------------------------------------------------------------------
+This is how you cite an article \cite{parker2020}. 
+According to this work \cite{smith2024}, .... 
+
+Here is another example \cite{example2024website}.
+
+
+%cite a conference paper
+@inproceedings{smith2024,
+  author    = {Alice Smith and Bob Jones},
+  title     = {Advancements in Machine Learning Algorithms},
+  booktitle = {Proceedings of the International Conference on Machine Learning},
+  year      = {2024},
+  volume    = {42},
+  pages     = {123-134},
+  publisher = {Springer},
+  address   = {New York, NY},
+  month     = {August}
+}
+% cite a journal article
+@article{parker2020,
+  author  = {Peter Parker and Tony Stark and Steven Rogers},
+  title   = {The title of the article},
+  journal = {The name of the journal},
+  year    = {2020},
+  number  = {2},
+  pages   = {821-899},
+  month   = {7},
+  volume  = {4}
+}
+
+%cite online resource (add author if you know)
+@misc{example2024website,
+  author = {Bruce Wayne},
+  title = {Title of the Webpage},
+  howpublished = {\url{http://www.example.com}},
+  year = {2024},
+}

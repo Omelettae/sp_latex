@@ -1,0 +1,636 @@
+\chapter{Methodology}
+\label{Ch:Methodology}
+
+\raggedbottom
+
+This chapter provides the method for implementing the Microclimate Monitoring and Control System project. This includes the System Overview, Physical Setup, and Database Setup. System Overview is an overview of how the system was implemented. Physical Setup includes how we zone our data, sensor placement, and actuator placement. Database Setup includes a database overview, requirements, system and data flow, database design, time handling and data quality, data growth estimation, database implementation, backup and recovery strategy, and group and history.
+
+\section{System Overview}
+\label{sec:system-overview}
+
+The system is organized into three layers, as shown in Figure~\ref{fig:system-overview}. The \textit{device layer} consists of three Raspberry Pi nodes: two read the sensors and one runs the actuators. The \textit{server layer}, running on a single PC, consists of a Node.js backend with a REST API and a MySQL database. The \textit{application layer} is a web dashboard for viewing data and sending commands to the actuators. All nodes communicate with the backend over Wi-Fi. Each part is described in detail in the following sections.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/methodology/project-overview-three-layers3.png}
+    \caption{The three layers of the microclimate monitoring and
+             control system.}
+    \label{fig:system-overview}
+\end{figure}
+
+The system is a combination of IoT devices for monitoring and controlling the microclimate of a small plant-growth box in terms of temperature (T), relative humidity (RH), and vapor pressure deficit (VPD). The physical setup consists of three nested zones: the outdoor environment, the indoor environment inside a dome, and the inside-box environment inside a box located inside the dome, which is the controlled volume. For sensors, a DHT22 (temperature and humidity sensor) was installed in each zone, and a C5A ultrasonic wind sensor was installed outside the dome. For actuators, a fan and a mist maker were installed on the box. The system architecture is shown in Figure~\ref{fig:system-architecture}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/methodology/architecture-diagram.png}
+    \caption{The Architecture diagram of the system.}
+    \label{fig:system-architecture}
+\end{figure}
+
+
+The server PC and the outdoor sensor node are set up at a work station next to the dome, as shown in Figure~\ref{fig:server-station}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.35\textheight,keepaspectratio]{figures/methodology/station.jpg}
+    \caption{The work station next to the dome, with the server PC, its monitor
+             and the outdoor sensor node.}
+    \label{fig:server-station}
+\end{figure}
+
+%--------------------------------------------------------------------------------------------------
+
+
+\section{Physical Setup}
+\label{sec:physical-setup}
+
+% The experimental setup consists of three nested zones, as shown in
+% Figure~\ref{fig:setup-schematic}.
+The dome house was installed (Figure~\ref{fig:dome-exterior}), measuring outside data called as \textbf{Outside Dome} and measuring inside data called as \textbf{Inside Dome}. The box, made of \textbf{plastic} with internal dimensions of
+\textbf{[23 cm $\times$ 34 cm $\times$ 30 cm]} (approximately \textbf{23.46}~L), is
+placed inside the dome and is the controlled volume area with data measured called as \textbf{Inside Box}. Because the box exchanges
+heat and moisture with the dome air rather than directly with the outdoor air,
+outdoor weather reaches the box only after being attenuated and delayed by the
+dome, so the plastic box was placed inside a foam box to act as an insulating shield for reducing air exchange between inside box and inside dome air, as shown in Figure~\ref{fig:foam-box_setup}. This reduces the dependence of the conditions inside the box on changes in the dome air. The physical setup is shown in Figure~\ref{fig:setup-photo}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.3\textheight,keepaspectratio]{figures/methodology/setup-schematic3.png}
+    \caption{Schematic of the three nested zones, showing the position of each
+             sensor, actuator and Raspberry Pi node. The green area is Outside
+             Dome, the cream area is Inside Dome, and the blue area is Inside Box.}
+    \label{fig:setup-schematic}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.325\textheight,keepaspectratio]{figures/methodology/dome-exterior.jpg}
+    \caption{The dome house seen from outside.}
+    \label{fig:dome-exterior}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.3\textheight,keepaspectratio]{figures/methodology/foam-box_setup.jpg}
+    \caption{The box placed inside a foam box, which acts as an insulating
+             shield, inside the dome.}
+    \label{fig:foam-box_setup}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.4\textheight,keepaspectratio]{figures/methodology/setup-photo.jpg}
+    \caption{The experimental setup: the box installed inside the dome.}
+    \label{fig:setup-photo}
+\end{figure}
+
+ 
+\subsubsection{Sensor Placement}
+\label{sec:sensor-placement}
+ 
+One DHT22 temperature and humidity sensor is installed in each zone, and a C5A ultrasonic wind sensor is installed outdoors. Each sensor is given an ID, which is used throughout the rest of this report and in the database (Table~\ref{tab:sensors}).
+ 
+\begin{table}[htbp]
+    \centering
+    \caption{Sensors used in the system.}
+    \label{tab:sensors}
+    \begin{tabular}{c l l l l}
+        \hline
+        \textbf{ID} & \textbf{Device} & \textbf{Location} &
+        \textbf{Node} & \textbf{Measured variables} \\
+        \hline
+        1 & DHT22 & Inside box   & Pi~4-2 & Temperature, RH \\
+        2 & DHT22 & Inside dome  & Pi~4-2 & Temperature, RH \\
+        3 & DHT22 & Outside dome & Pi~5   & Temperature, RH \\
+        4 & C5A   & Outside dome & Pi~5   & Wind speed, wind direction, \\
+          &       &              &        & temperature, RH \\
+        \hline
+    \end{tabular}
+\end{table}
+
+The sensor inside the box (ID~1) is mounted at the center of the box, away from the mist outlet, so that it
+measures the box air rather than mist droplets landing on the sensor. The
+sensor inside the dome (ID~2) is mounted near the middle top of the dome, shaded from direct sunlight. Outdoors, the DHT22 (ID~3) is
+mounted at outside dome near the PC area. The C5A wind sensor (ID~4) is mounted on
+a pole at the right outside wall of the dome, clear of nearby obstructions, with
+its north reference aligned to true north so that
+wind direction readings are correct (Figure~\ref{fig:wind-sensor-pole}).
+Both outdoor sensors are read by the Pi~5 node, which sits on top of the
+acrylic enclosure at the work station (Figure~\ref{fig:outdoor-node}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.3\textheight,keepaspectratio]{figures/methodology/wind-sensor-pole.jpg}
+    \caption{The C5A wind sensor (ID~4) mounted on a PVC pole on the right
+             side of the dome.}
+    \label{fig:wind-sensor-pole}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[height=0.3\textheight,keepaspectratio]{figures/methodology/outdoor-node-pi5.jpg}
+    \caption{The outdoor sensor node (Pi~5) with the outdoor DHT22 (ID~3) and
+             the USB adapter that connects the C5A wind sensor.}
+    \label{fig:outdoor-node}
+\end{figure}
+
+\subsubsection{Sensor Calibration}
+\label{sec:sensor-calibration}
+
+The DHT22 sensors were calibrated against each other. All sensors were placed
+side by side at the same location so that they measured the same air, and
+readings were logged every 2~seconds for 18~hours.
+
+There was no reference instrument to compare the sensors against, so the mean
+of all sensors at each timestamp was used as the reference. For each sensor,
+the difference between this mean and the sensor's reading was calculated at
+every timestamp. The mean of these differences was then used as the offset of
+that sensor. The result in \ref{sec:CalibrationResult}
+ 
+\subsubsection{Actuator Placement}
+\label{sec:actuator-placement}
+ 
+Both actuators are placed inside the dome, outside the foam shield, and each
+is connected to the box by a PVC pipe that passes through the foam wall
+(Figure~\ref{fig:actuators_setup}). The fan, a 12~V DC unit, draws air out of
+the box through its pipe (Figure~\ref{fig:actuators_fan}). The mist maker is an
+ultrasonic module that atomizes water from a bottle, and the resulting mist
+flows into the box through its own pipe (Figure~\ref{fig:actuators_mist}).
+
+\newlength{\actuatorfigh}
+\setlength{\actuatorfigh}{0.36\textwidth}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[height=\actuatorfigh]{figures/methodology/actuators-setup.jpg}
+        \caption{Front view of the foam box.}
+        \label{fig:actuators_overview}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[height=\actuatorfigh]{figures/methodology/box-top-controllers-sensors.jpg}
+        \caption{Top view of the foam box.}
+        \label{fig:actuators_top}
+    \end{subfigure}
+
+    \vspace{0.8em}
+
+    \begin{subfigure}[t]{0.30\textwidth}
+        \centering
+        \includegraphics[height=\actuatorfigh]{figures/methodology/actuators-mist-maker.jpg}
+        \caption{Mist maker and its water bottle on the left.}
+        \label{fig:actuators_mist}
+    \end{subfigure}
+    \hspace{0.04\textwidth}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[height=\actuatorfigh]{figures/methodology/actuators-fan.jpg}
+        \caption{Fan connected to the box on the right.}
+        \label{fig:actuators_fan}
+    \end{subfigure}
+
+    \caption{The actuators connected to the foam box: (a) front view, with the
+             mist maker on the left and the fan on the right, (b) top view,
+             with the actuator node and the other node on the lid, (c) the
+             mist maker, and (d) the fan.}
+    \label{fig:actuators_setup}
+\end{figure}
+
+\section{Database Setup}
+\label{sec:Database Setup}
+
+\subsubsection{Overview}
+\label{sec:Overview}
+
+The database was designed to store readings of experiment sensors and actuators of the microclimate system, and to keep the data reliable over a long period. The design is followed five steps: (1) Define the requirements and dataflow, (2) Identify models entities, relationships and database, (3) Database Implementation and Capacity, (4) Group and history.
+
+\subsubsection{1. Define the requirements and dataflow}
+\label{sec:Requirements}
+\subsubsection{1.1 Requirements}
+\label{sec:Requirements}
+This is the database requirement present in Table~\ref{Database Requirement}
+% \begin{itemize}
+%   \item Able to record temperature, humidity, wind speed, wind direction and VPD from several sensors with sampling every 5 seconds and sent to the backend every 60 seconds.
+%   \item Able to record every actuator command and its source.
+%   \item Describe the physical setup: which Raspberry Pi owns sensors or actuators and the locations of each one.
+%   \item Support automation and sensor calibration offsets.
+%   \item Be able to recover when in case of data loss with at most one day of data loss.
+% \end{itemize}
+
+\begingroup
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.35}
+\captionsetup{justification=centering}
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+\begin{longtable}{|p{0.16\textwidth}|c|p{0.66\textwidth}|}
+\hline
+    \centering\textbf{Group} & \textbf{ID} & \centering\textbf{Requirement} \tabularnewline \hline
+\endfirsthead
+\hline
+    \centering\textbf{Group} & \textbf{ID} & \centering\textbf{Requirement} \tabularnewline \hline
+\endhead
+\hline
+\endfoot
+\endlastfoot
+    \raggedright \textbf{Zones and positions} & DR-01 & \raggedright Store the three zones: Inside Box, Inside Dome and Outside Dome. \tabularnewline \cline{2-3}
+    \raggedright  & DR-02 & \raggedright Store each position (zone + role) and the node positions (Ex.\ Pi 4-1, Pi 4-2 and Pi 5). \tabularnewline \cline{2-3}
+    \raggedright  & DR-03 & \raggedright Store which Pi node serves each sensor and actuator. \tabularnewline \hline
+    \raggedright \textbf{Devices} & DR-04 & \raggedright Store each physical device with its model (include the variables it measures with accuracy and range), serial number or MAC address, and install date. \tabularnewline \cline{2-3}
+    \raggedright  & DR-05 & \raggedright Store the status of each device (active, faulty, under repair, retired). \tabularnewline \hline
+    \raggedright \textbf{Sensor readings} & DR-06 & \raggedright Store each reading with the physical device that took it, the time it was taken, and the temperature, relative humidity and VPD computed on the Pi. \tabularnewline \cline{2-3}
+    \raggedright  & DR-07 & \raggedright Store wind speed and wind direction for wind sensor readings. \tabularnewline \cline{2-3}
+    \raggedright  & DR-08 & \raggedright Accept readings uploaded in batches from the node cache and report which rows were inserted and which were rejected. \tabularnewline \cline{2-3}
+    \raggedright  & DR-09 & \raggedright Reject duplicate readings with the same device and timestamp and VPD that is negative or readings that don't match temperature and humidity. \tabularnewline \cline{2-3}
+    \raggedright  & DR-10 & \raggedright Record the application version that produced each reading. \tabularnewline \hline
+    \raggedright \textbf{Calibration} & DR-11 & \raggedright Store calibration offsets per physical device and per variable, with the date each offset takes effect. \tabularnewline \cline{2-3}
+    \raggedright  & DR-12 & \raggedright Provide each Pi with the current offsets for its sensors. \tabularnewline \cline{2-3}
+    \raggedright  & DR-13 & \raggedright Store readings as corrected values and record which offset was applied to each one. \tabularnewline \cline{2-3}
+    \raggedright  & DR-14 & \raggedright Mark readings from a device with no offset yet as uncalibrated. \tabularnewline \hline
+    \raggedright \textbf{Actuators} & DR-15 & \raggedright Allow the actuator node to register its actuators. \tabularnewline \cline{2-3}
+    \raggedright  & DR-16 & \raggedright Store each command with a unique action ID, target actuator, action (ON/OFF or set speed), PWM duty (\%), duration and issue time. \tabularnewline \cline{2-3}
+    \raggedright  & DR-17 & \raggedright Return the latest command for each actuator to the polling Pi. \tabularnewline \cline{2-3}
+    \raggedright  & DR-18 & \raggedright Store the current state of each actuator: mist ON/OFF, and fan duty, pulse count and RPM. \tabularnewline \cline{2-3}
+    \raggedright  & DR-19 & \raggedright Store a history of actuator events with their source: MANUAL, SYSTEM, or later AUTO. Also record when the command's duration ended and switch itself off. \tabularnewline \hline
+    \raggedright \textbf{Software versions} & DR-20 & \raggedright Store the OS version, application name and application version of each Pi, as reported when it registers or starts up. \tabularnewline \cline{2-3}
+    \raggedright  & DR-21 & \raggedright Keep a history of software version changes with dates. \tabularnewline \hline
+    \raggedright \textbf{Maintenance and health} & DR-22 & \raggedright Record each maintenance event: type (replaced, repaired, recalibrated, moved, software updated, cleaned), device, position, date, reason, person and notes. \tabularnewline \cline{2-3}
+    \raggedright  & DR-23 & \raggedright Link a replacement to the fault or error entries that caused it. \tabularnewline \cline{2-3}
+    \raggedright  & DR-24 & \raggedright Store the status of each node: last seen, online/offline and last successful upload. \tabularnewline \cline{2-3}
+    \raggedright  & DR-25 & \raggedright Store errors with the source device and time. \tabularnewline \cline{2-3}
+    \raggedright  & DR-26 & \raggedright Store the last valid reading time and recent error count for each device, so the dashboard can warn when a sensor fails. \tabularnewline \hline
+    \raggedright \textbf{Data retrieval} & DR-27 & \raggedright Return the latest reading for each position for the live dashboard. \tabularnewline \cline{2-3}
+    \raggedright  & DR-28 & \raggedright Return readings for a chosen zone and time range for the history charts. \tabularnewline \cline{2-3}
+    \raggedright  & DR-29 & \raggedright Return actuator states for a time range so they can be lined up with the readings. \tabularnewline \cline{2-3}
+    \raggedright  & DR-30 & \raggedright Export sensor and actuator logs for a time range, for example as CSV. \tabularnewline \hline
+    \raggedright \textbf{Automatic control (reserved)} & DR-31 & \raggedright Store control rules or setpoints, such as the VPD target band, and the actuators each rule drives; unused until the control strategy is decided. \tabularnewline \hline
+\noalign{\vskip 4pt}
+\caption{Database Requirements}\label{Database Requirement}\\
+\end{longtable}
+\endgroup
+
+\subsubsection{1.2 System and dataflow}
+\label{sec:System and dataflow}
+The data from the backend were sent to the database through only sensorrecord and when the dashboard is asked for the data to display, the backend receives directly from the sensorrecord table and then sends to the frontend afterwards. For the following Table~\ref{tab:System dataflow}, it is shown to display which device is connect to which node and then feed through database with the assigned role.
+\begin{table}[htbp]
+    \centering
+    \caption{Three Raspberry Pis feed the database through a Node.js backend.}
+    \label{tab:System dataflow}
+    \begin{tabular}{c l l l l}
+        \hline
+        \textbf{Device} & \textbf{Role}\\
+        \hline
+        Pi~4-2 & Sensor node\\
+        Pi~5 & Sensor node\\
+        Pi~4-1 & Actuator node\\
+        \hline
+    \end{tabular}
+\end{table}
+
+% \subsubsection{Database Design}
+% \label{sec:Database Design}Identify models entities and relationships
+\subsubsection{2. Identify models entities, relationships and database}
+\label{sec:Identify models entities, relationships and database}
+\subsubsection{2.1 Entities}
+\label{sec:Entities}
+In the beginning, we have listed the database requirements from Table \ref{Database Requirement} and then we group them up to draw the following schema as shown in Figure \ref{fig:Database Schema}. The schema has 17 entities, which fall into groups.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/methodology/database-schema-portrait.png}
+    \caption{Database Schema}automation control
+    \label{fig:Database Schema}
+\end{figure}
+\subsubsection{2.2 Relationships}
+\label{sec:Relationships}
+In Table \ref{fig:Database Schema}, the schema are connected by 18 foreign keys, All of the links are one to many relationships(1:N) such as one sensor produces many readings or one device owns many sensors.
+% \subsubsection{3. Design decisions}
+% \label{sec:Design decisions}
+% \begin{itemize}
+%     \item separate catalog tables, sensor and actuator types, locations and devices are stored once and referenced by key. This avoid text repeating and keep data consistent.
+%     \item Narrow log table, sensorlog holds one row per reading and actuatorlog holds one row per action.
+%     \item One table for all sensor models, DHT22 and C5A share sensorlog readings, and the columns that not measured are left null. (for example, wind direction in DHT22)
+% \end{itemize}
+
+\subsubsection{2.3 Database Tables}
+\label{sec:Database tables}
+These tables are refer from data schema which were ran through database through MySQL and got the following example results. Database tables are shown from Table \ref{tab:location} to Table \ref{tab:actuatorlog}.
+% Sensorlog, A unique key on (sensorID, datetime) prevents duplicate readings for the same sensor and time.
+% \begin{table}[htbp]
+%     \centering
+%     \footnotesize
+%     \setlength{\tabcolsep}{3pt}
+%     \renewcommand{\arraystretch}{1.2}
+%     \begin{tabular}{|p{0.190\textwidth}|p{0.190\textwidth}|p{0.190\textwidth}|}
+%         \hline
+%         \raggedright \textbf{Column} & \centering \textbf{Type} & \centering \textbf{Description} \tabularnewline
+%         \hline
+%         \raggedright logID  & \centering BIGINT, PK & \centering Row identifier \tabularnewline
+%         \hline
+%         \raggedright sensorID & \centering INT, FK & \centering Source sensor \tabularnewline
+%         \hline
+%         \raggedright datetime & \centering TIMESTAMP & \centering Time of the reading \tabularnewline
+%         \hline
+%         \raggedright temperature, humidity, windspeed, VPD & \centering DECIMAL & \centering Measured or calculated values \tabularnewline
+%         \hline
+%         \raggedright windDirection & \centering INT & \centering Wind direction         \tabularnewline
+%         \hline
+%         \raggedright timeConfidence & \centering ENUM & \centering SYNCED, CORRECTED, ESTIMATED, or UNKNOWN \tabularnewline
+%         \hline
+%         \raggedright tickJitterMs, readLatencyMs, queueDelayMs, syncRttMs &     \centering INT & \centering Timing diagnostics \tabularnewline
+%         \hline
+%         \raggedright recordedAt & \centering TIMESTAMP(6) & \centering When the server stored the row \tabularnewline
+%         \hline
+%     \end{tabular}
+%     \captionsetup{justification=centering}
+%     \caption{Sensorrecord}
+%     \label{Sensorrecord}
+% \end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} location \\ \hline
+\textbf{Objective :} Named physical objects where they were; Inside Box, Inside Dome, Outside Dome \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database1_location.png} \\ \hline
+\end{tabular}
+\caption{Location Table}
+\label{tab:location}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} samplingConfig \\ \hline
+\textbf{Objective :} Indicate how often does the Pi sample and upload. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database2_samplingconfig.png} \\ \hline
+\end{tabular}
+\caption{Sampling-Config Table}
+\label{tab:samplingconfig}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} schemaVersion \\ \hline
+\textbf{Objective :} Log of which schema version is currently using and migration date. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database3_schemaversion.png} \\ \hline
+\end{tabular}
+\caption{Schema-Version Table}
+\label{tab:schemaversion}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr1.2\textwidth-2cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} device \\ \hline
+\textbf{Objective :} Give information of each Raspberry Pi. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database4_device.png} \\ \hline
+\end{tabular}}
+\caption{Device Table}
+\label{tab:device}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} deviceOSHistory \\ \hline
+\textbf{Objective :} Keep a history of which operating system per device uses. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=0.8\linewidth]{figures/Database-result-table/database5_deviceOSHistory.png} \\ \hline
+\end{tabular}
+\caption{Device-OS-History Table}
+\label{tab:deviceOSHistory}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} deviceStatus \\ \hline
+\textbf{Objective :} Show the current state of each device, including its last heartbeat, boot, and time-sync information. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database6_devicestatus.png} \\ \hline
+\end{tabular}}
+\caption{Device-Status Table}
+\label{tab:devicestatus}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} deviceEvent \\ \hline
+\textbf{Objective :} Keep a log of device events: boot, online, offline, and shutdown. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database7_deviceevent.png} \\ \hline
+\end{tabular}}
+\caption{Device-Event Table}
+\label{tab:deviceevent}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} deviceSession \\ \hline
+\textbf{Objective :} One row per power-on period of a device, with start, end and why it ended. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database8_devicesession.png} \\ \hline
+\end{tabular}}
+\caption{Device-Session Table}
+\label{tab:devicesession}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} sensor \\ \hline
+\textbf{Objective :} Storing physical sensors' attributes with their device, type and calibration offsets. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database9_sensor.png} \\ \hline
+\end{tabular}}
+\caption{Sensor Table}
+\label{tab:sensor}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} sensorGroup \\ \hline
+\textbf{Objective :} Indicate which sensor is linked on which device and link with the sensorRecord readings. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=0.8\linewidth]{figures/Database-result-table/database10_SensorGroup.png} \\ \hline
+\end{tabular}
+\caption{Sensor-Group Table}
+\label{tab:SensorGroup}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} sensorGroupHistory \\ \hline
+\textbf{Objective :} Keep track of any sensor swap within the group. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=0.8\linewidth]{figures/Database-result-table/database11_GroupHistory.png} \\ \hline
+\end{tabular}
+\caption{Group-History Table}
+\label{tab:GroupHistory}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} sensorRecord \\ \hline
+\textbf{Objective :} The most important table which stores the data of recording temperature, humidity, wind, VPD, and date. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database12_sensorRecord.png} \\ \hline
+\end{tabular}}
+\caption{Sensor-Record Table}
+\label{tab:sensorRecord}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} errorLog \\ \hline
+\textbf{Objective :} Record what is wrong with sensors and the severity of the damage occurred. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database13_errorlog.png} \\ \hline
+\end{tabular}}
+\caption{Error-Log Table}
+\label{tab:errorlog}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\paperwidth-4cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} actuator \\ \hline
+\textbf{Objective :} List all physical actuators present and their current status. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database14_actuator.png} \\ \hline
+\end{tabular}}
+\caption{Actuator Table}
+\label{tab:actuator}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} actuatorGroup \\ \hline
+\textbf{Objective :} Says which actuator where it sits at and which device it connects to. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=0.8\linewidth]{figures/Database-result-table/database15_ActuatorGroup.png} \\ \hline
+\end{tabular}
+\caption{Actuator-Group Table}
+\label{tab:ActuatorGroup}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\begin{tabular}{|p{\dimexpr0.9\textwidth-2cm\relax}|}
+\hline
+\textbf{Table name :} actuatorGroupHistory \\ \hline
+\textbf{Objective :} Keep track of what actuators were swap within the group. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=0.8\linewidth]{figures/Database-result-table/database16_ActuatorGroupHistory.png} \\ \hline
+\end{tabular}
+\caption{Actuator-Group-History Table}
+\label{tab:ActuatorGroupHistory}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\makebox[\textwidth]{\begin{tabular}{|p{\dimexpr\textwidth-2cm-2\tabcolsep-2\arrayrulewidth\relax}|}
+\hline
+\textbf{Table name :} actuatorLog \\ \hline
+\textbf{Objective :} Every time a command is sent to an actuator, this table records whether it is ON, OFF or set to a speed, with the duty, duration, RPM and who triggered it. \\ \hline
+\textbf{Query result :} \\
+\includegraphics[width=1.0\linewidth]{figures/Database-result-table/database17_actuatorlog.png} \\ \hline
+\end{tabular}}
+\caption{Actuator-Log Table}
+\label{tab:actuatorlog}
+\end{table}
+
+\subsubsection{3. Database Implementation and Capacity}
+\label{sec:Database Implementation and Capacity}
+\subsubsection{3.1 Data Growth Estimation}
+\label{sec:Data Growth Estimation}
+
+The estimation is sampled for a month, with four sensors sampled every 5 seconds, sensorlogs row are grows by 69,120 rows a day and 4,700 rows a day for the actuator log. In dump format, this can go for 240 MB per month and around 8-10 MB daily. Therefore, the rate is around $3.3\%$ when compare total rows daily and monthly. 
+
+\subsubsection{3.2 Information of database}
+\label{sec:Information of database}
+
+The database runs on MySQL 8.0 on Windows, managed with MySQL Workbench. The backend inserts data through a Node.js service. Later, schema changes are tracked with schemaversion. For the dashboard, a combined query joins sensorlog and actuatorlog with their device, type and location tables to show the last 24 hours.
+
+% \subsubsection{Backup and Recovery Strategy}
+% \label{sec:Backup and Recovery Strategy}
+
+% \begin{table}[htbp]
+%     \centering
+%     \footnotesize
+%     \setlength{\tabcolsep}{3pt}
+%     \renewcommand{\arraystretch}{1.2}
+%     \begin{tabular}{|p{0.190\textwidth}|p{0.300\textwidth}|p{0.190\textwidth}|}
+%         \hline
+%         \raggedright \textbf{Layer} & \centering \textbf{Method} & \centering \textbf{Schedule} \tabularnewline
+%         \hline
+%         \raggedright Full Backup  & \centering mysqldump with --single-transaction, routines, triggers and events & \centering Weekly, Sunday 00:00 \tabularnewline
+%         \hline
+%         \raggedright Daily Backup & \centering mysqldump of the previous day of sensorlog (INSERT IGNORE, local-time window) & \centering Daily, 00:00 \tabularnewline
+%         \hline
+%         \raggedright Off-site copy & \centering Copy of the backup folder to another disk or cloud & \centering After each backup \tabularnewline
+%         \hline
+%         \raggedright Restore test & \centering Restore to a test database and compare row counts & \centering Monthly \tabularnewline
+%         \hline
+%     \end{tabular}
+%     \captionsetup{justification=centering}
+%     \caption{Database Backup Plan}
+%     \label{Database Backup Plan}
+% \end{table}
+
+% The backup plan was carried by a combination of Window Task Scheduler and Batch file, and in the batch file containing line such as --single-transaction give a consistent copy without locking the tables. This leads to data keep being written during backup. On the other hand, during the recovery procedure, the writing procedure should be stop first or the backup file will overwrite the current data writing and data will be loss. Then, import the full backup first through command prompt and run daily as well in a similar manner.
+
+
+\newpage
+\subsubsection{4. Group and history}
+\label{sec:Group and history}
+
+We have design the database to have their own group in a case of sensors or actuators are broken or changed with their history records on when it was change. For instance, the sensor inside the box has been replace. Therefore, the sensorgroup table needs to keep a record of the serial information and the date that it change to the grouphistory table respectively.

@@ -1,0 +1,113 @@
+\chapter{Introduction}
+\label{Ch:Introduction}
+% The first paragraph of each chapter serves as an introduction to the content of that specific chapter. It provides a brief overview of what readers can expect to find in the chapter and helps establish the context for the topics that will be discussed. For example, Chapter \ref{Ch:Introduction} consists of problem statements, objectives, etc.
+
+% "that grows striped bladderwort (\emph{Utricularia striatula}) inside a small box." mean we have to grow.
+This project is a microclimate monitoring and control system that builds an environment suitable for plants. The system measures temperature and relative humidity and uses them to calculate the vapor pressure deficit (VPD), which is the variable that the system aims to control with a fan and a mist maker.
+
+Every plant has its own conditions, and the weather changes all the time, so the environment is not always the best for plants. Therefore, we want to control the environment in a small space to be suitable for plants.
+
+To validate the system, young cucumber plants were chosen as the reference plant. Studies have grown young cucumber plants at a low VPD of 0.28--0.4~kPa~\cite{shibuya2018salinity, shibuya2017drought, innes2025bluelight}, but a VPD below 0.3~kPa can cause mineral deficiencies, guttation and fungal disease~\cite{shamshiri2018review}. The target VPD was therefore set to 0.35~kPa, the middle of the 0.3--0.4~kPa range that has been used for young cucumber plants and is above this lower limit.
+
+
+% -----
+
+% \section{Problem Statement}
+% \label{Sec:ProblemStatement}
+
+% % This section defines the specific issue or challenge you intend to address with your study.
+
+% % \begin{itemize}
+% %   \item  Here is my Problem 1
+% %   \item  Here is my Problem 2
+% %   \item  Here is my Problem 3
+% % \end{itemize}
+% \begin{itemize}
+%   \item  Striped Bladderwort is a plant that grow in a specific condition which not possible in many places. More detail in \ref{Sec:Utricularia striatula}
+%   \item  Most low-cost growth chambers do not compute VPD, which is the variable that affects water transport in the plant.
+% %   \item  Can't think
+% \end{itemize}
+
+\section{Problem Statement}
+\label{Sec:ProblemStatement}
+
+%old
+% Ideally, people could grow striped bladderwort in a small box in any place, and the VPD in the box would stay in the right range for the plant.
+
+%new
+Every plant needs its own growing conditions, but the weather changes all the time, so the natural environment is not always good for plant growth. When the environment is uncontrolled, plants can be hard to grow. A microclimate control system can help by keeping the conditions around the plant within the range it needs.
+
+% -----
+
+\section{Objectives of the project}
+\label{Sec:Objective}
+% This section outlines the specific goals, outcomes, or intentions that the authors aim to achieve through the project. They answer the question "What do you intend to accomplish with your project?" Here's how to formulate objectives effectively:
+
+
+% \begin{itemize}
+%     \item Be Specific and Clear:
+%     Each objective should be specific and clearly defined. Avoid vague or broad statements that can be interpreted in multiple ways.
+
+%     \item Start with Action Verbs:
+%     Begin each objective with action verbs that describe what you plan to do. Common verbs include "investigate," "analyze," "compare," "examine," "identify," "evaluate," and "develop."
+
+%     \item Align with Problem Statement:
+%     Ensure that your objectives directly address the research problem or question you've identified in your problem statement.
+
+%     \item Be Realistic:
+%     Set objectives that are achievable within the scope of your research study. Avoid setting unrealistic or overly ambitious goals.
+% \end{itemize}
+% Old:
+% The aims of this project are:
+% \begin{itemize}
+%     \item Measure temperature and humidity in the box, in the dome and outside, and measure wind outside.
+
+%     \item Implement a monitoring and control system that keeps the VPD stable for plant's condition, such as VPD around 0.35~kPa for young cucumber plants.
+
+%     \item Implement an automation control to the system.
+% \end{itemize}
+
+% New:
+% This project aims to create a microclimate control and monitoring system capable of maintaining a suitable environment for the selected plants, allowing them to grow even in unsuitable environments.
+
+This project aims to create a microclimate control and monitoring system, measuring temperature and humidity. The system aims to maintain VPD values within specified ranges suitable for selected plants. Our microclimate system is built using IoT devices and machine learning will be employed for automated control of VPD. 
+
+
+% -----
+
+\section{Scope of the project}
+\label{Sec:ScopeOfWork}
+% The scope of research refers to the boundaries and limitations set for a particular study. It defines the extent of the study's coverage, including the specific aspects, variables, and parameters that will be included or excluded from the research.
+
+
+% \begin{itemize}
+%     \item Scope to do something
+%     \item Scope to do something
+%     \item Scope to do something
+% \end{itemize}
+\begin{itemize}
+    \item \textbf{Reference plant:} young cucumber plants (\emph{Cucumis sativus})
+    \item \textbf{Control target:} VPD 0.35~kPa, with an acceptable range of 0.2--0.5~kPa
+    \item \textbf{Sensors:} DHT22 for temperature and humidity; C5A for wind speed, wind direction, temperature and humidity
+    \item \textbf{Actuators:} PWM fan, mist maker
+    \item \textbf{System:} Raspberry Pi, Wi-Fi, Node.js, MySQL
+\end{itemize}
+
+
+
+% -----
+
+\section{Expected benefits}
+\label{Sec:ExpectedBenefit}
+% This section discusses the positive outcomes, improvements, or advantages that are anticipated as a result of completing the project's goals and objectives. These benefits contribute to the project's overall value and justification. When outlining the expected benefits of a project, it's important to consider both tangible and intangible gains.
+
+
+% \begin{itemize}
+%     \item Benefit something
+%     \item Benefit something
+%     \item Benefit something
+% \end{itemize}
+\begin{itemize}
+    \item To build a microclimate prototype, capable of maintaining temperature and humidity, and thus VPD, that best fitted for specific plant.
+    \item Be able to extend from an exemplar plant (e.g. young cucumber) to other species.
+\end{itemize}
